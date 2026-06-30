@@ -2,35 +2,24 @@ package cmd
 
 import (
 	"fmt"
-	"os"
+
+	"gitty/cmd/internal/gittycore"
 )
 
 
-func InitGitty() {
-	fmt.Println("Initializing new repo...")
-
-	// Check whether already an gitty repo exists or not
-	_, err := os.Stat(".gitty")
-	if !os.IsNotExist(err) {
-		fmt.Println("A gitty repo already exists in this directory.")
+func Execute(args []string) {
+	if len(args) == 0 {
+		fmt.Println("Hey there! Hellow from Gitty!, say something to do!")
 		return
 	}
 
-	// Create required directories for version control
-	os.Mkdir(".gitty", 0755)
-	os.Mkdir(".gitty/objects", 0755)
-	os.Mkdir(".gitty/refs", 0755)
-	os.Mkdir(".gitty/heads", 0755)
-
-	// Create HEAD file in the .gitty folder to track current branch
-	headFile, err := os.Create(".gitty/HEAD")
-	if err != nil {
-		fmt.Println("Error creating HEAD file")
-		return
+	switch args[0] {
+		case "init":
+			gittycore.InitGitty()
+		case "hash-object":
+			gittycore.HashObject(args[1])
+		default:
+			fmt.Println("Command not found, Try `gitty help` for available commands.")
+			return
 	}
-	headFile.WriteString("ref: refs/heads/main")
-	headFile.Close()
-
-	wd, _ := os.Getwd()
-	fmt.Printf("Initialized an empty gitty repository in %s.\n", wd)
 }

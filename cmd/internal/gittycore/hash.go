@@ -1,24 +1,23 @@
-package cmd
+package gittycore
 
 import (
 	"bytes"
 	"compress/zlib"
 	"crypto/sha1"
+	"errors"
 	"fmt"
 	"os"
 )
 
 
-func HashObject(fileName string) {
+func HashObject(fileName string) (hashStr string, err error) {
 	if fileName == "" {
-		fmt.Println("No file name provided")
-		return
+		return "", errors.New("No file name provided")
 	}
 
 	fileData, err := os.ReadFile(fileName)
 	if err != nil {
-		fmt.Println("Error reading file", err.Error())
-		return
+		return "", err
 	}
 
 	// Prepare the content to be hashed (file data prefixed with type and size)
@@ -34,11 +33,19 @@ func HashObject(fileName string) {
 	writer.Write(content)
 	writer.Close()
 
-	hashStr := fmt.Sprintf("%x", hash)
+	hashStr = fmt.Sprintf("%x", hash)
 	folderName := hashStr[:2]
 	objectName := hashStr[2:]
 
-	os.Mkdir(".gitty/objects/"+folderName, 0755)
-	os.WriteFile(".gitty/objects/"+folderName+"/"+objectName, compressedBuffer.Bytes(), 0644)
-	fmt.Println(hashStr)
+	err = os.Mkdir(".gitty/objects/"+folderName, 0755)
+	if err != nil {
+		return "", err
+	}
+
+	err = os.WriteFile(".gitty/objects/"+folderName+"/"+objectName, compressedBuffer.Bytes(), 0644)
+	if err != nil {
+		return "", err
+	}
+
+	return hashStr, nil
 }
