@@ -15,9 +15,29 @@ func Execute(args []string) {
 
 	switch args[0] {
 		case "init":
-			gittycore.InitGitty()
+			msg, err := gittycore.InitGitty()
+			if err != nil {
+				fmt.Println("Error: ", err)
+				return
+			}
+
+			fmt.Println(msg)
 		case "hash-object":
-			gittycore.HashObject(args[1])
+			hash, err := gittycore.HashObject(args[1])
+			if err != nil {
+				fmt.Println("Error: ", err)
+				return
+			}
+
+			fmt.Println(hash)
+		case "cat-file":
+			content, err := gittycore.CatFile(args)
+			if err != nil {
+				fmt.Println("Error: ", err)
+				return
+			}
+
+			fmt.Println(content)
 		default:
 			fmt.Println("Command not found, Try `gitty help` for available commands.")
 			return
