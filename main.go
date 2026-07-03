@@ -1,11 +1,7 @@
 package main
 
-import (
-	"os"
-
-	"gitty/cmd"
-)
+import "gitty/cmd"
 
 func main() {
-	cmd.Execute(os.Args[1:])
+	cmd.Execute()
 }

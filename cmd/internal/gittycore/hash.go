@@ -7,8 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 )
-
 
 func HashObject(fileName string) (hashStr string, err error) {
 	if fileName == "" {
@@ -37,12 +37,19 @@ func HashObject(fileName string) (hashStr string, err error) {
 	folderName := hashStr[:2]
 	objectName := hashStr[2:]
 
-	err = os.Mkdir(".gitty/objects/"+folderName, 0755)
+	repoRoot, err := FindGittyRoot()
 	if err != nil {
 		return "", err
 	}
 
-	err = os.WriteFile(".gitty/objects/"+folderName+"/"+objectName, compressedBuffer.Bytes(), 0644)
+	objectPath := filepath.Join(repoRoot, ".gitty", "objects", folderName)
+	err = os.MkdirAll(objectPath, 0755)
+	if err != nil {
+		return "", err
+	}
+
+	filePath := filepath.Join(objectPath, objectName)
+	err = os.WriteFile(filePath, compressedBuffer.Bytes(), 0644)
 	if err != nil {
 		return "", err
 	}
