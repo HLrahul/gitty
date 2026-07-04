@@ -1,9 +1,7 @@
 package cmd
 
 import (
-	"bytes"
 	"fmt"
-	"time"
 
 	"gitty/cmd/internal/gittycore"
 
@@ -54,33 +52,7 @@ var commitTreeCmd = &cobra.Command{
 			return
 		}
 
-		now := time.Now()
-		timestamp := now.Unix()
-		_, offset := now.Zone()
-		sign := '+'
-		if offset < 0 {
-			sign = '-'
-			offset = -offset
-		}
-		hours := offset / 3600
-		minutes := (offset % 3600) / 60
-		tz := fmt.Sprintf("%c%02d%02d", sign, hours, minutes)
-
-		authorLine := fmt.Sprintf("%s <%s> %d %s", userName, userEmail, timestamp, tz)
-
-		var buf bytes.Buffer
-		buf.WriteString(fmt.Sprintf("tree %s\n", treeHash))
-		if commitParent != "" {
-			buf.WriteString(fmt.Sprintf("parent %s\n", commitParent))
-		}
-
-		buf.WriteString(fmt.Sprintf("author %s\n", authorLine))
-		buf.WriteString(fmt.Sprintf("committer %s\n", authorLine))
-		buf.WriteString("\n")
-		buf.WriteString(commitMessage)
-		buf.WriteString("\n")
-
-		hashStr, err := gittycore.WriteObject("commit", buf.Bytes())
+		hashStr, err := gittycore.CreateCommit(treeHash, commitParent, commitMessage, userName, userEmail)
 		if err != nil {
 			fmt.Println("Error writing commit object:", err)
 			return
