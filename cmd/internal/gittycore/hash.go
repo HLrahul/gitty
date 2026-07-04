@@ -20,9 +20,12 @@ func HashObject(fileName string) (hashStr string, err error) {
 		return "", err
 	}
 
+	return WriteObject("blob", fileData)
+}
+
+func WriteObject(objType string, data []byte) (hashStr string, err error) {
 	// Prepare the content to be hashed (file data prefixed with type and size)
-	// fmt.Sprintf generates a string "blob %d\0%s" where %d is file size and %s is file data
-	content := []byte(fmt.Sprintf("blob %d\x00%s", len(fileData), string(fileData)))
+	content := []byte(fmt.Sprintf("%s %d\x00%s", objType, len(data), string(data)))
 
 	hasher := sha1.New()
 	hasher.Write(content)
