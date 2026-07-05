@@ -1,2 +1,4 @@
 .gitty
-gitty.exe
+.venv
+venv
+__pycache__
